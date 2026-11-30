@@ -21,7 +21,7 @@
 
   // ---- i18n: the HTML is Portuguese; English comes from this table ----
   const EN = {
-    skip: 'Skip to content', nav_problem: 'Problem', nav_how: 'How it works', nav_results: 'Results', nav_tasks: 'Activities', nav_team: 'Team',
+    skip: 'Skip to content', nav_problem: 'Problem', nav_how: 'How it works', nav_results: 'Results', nav_challenges: 'Challenges', nav_tasks: 'Activities', nav_team: 'Team',
     hero_kick: 'Applied AI Laboratory · UNIPAMPA · 2026',
     hero_h1: 'From the scanner PDF to structured data, with the model inside the organization.',
     hero_lead: 'MulitaMiner reads PDF reports from vulnerability scanners and returns one record per finding, in a single schema. The language model that does the extraction runs locally, fine-tuned on data from the scanner itself.',
@@ -46,26 +46,59 @@
     vi_sub: 'A short story introducing MulitaMiner and demonstrating how it works, from processing security reports to generating structured results. Audio in English, with Portuguese subtitles.',
     me_kick: 'Method', me_h2: 'The ground truth comes from the tool itself.',
     me_sub: 'The scanner exports the PDF and the spreadsheet of the same scan. Pairing the two by host and finding id turns every vulnerability into a question-and-answer pair, with no manual labelling.',
-    me_data_h: 'Training data', me_t1: 'reports: PDF + machine export', me_t2: 'examples · 6,187 train / 654 validation',
+    me_data_h: 'Training data', me_t1: 'reports: PDF + machine export', me_t2: 'examples · 90% train / 10% validation',
     ch_train_t: 'Training examples per scanner',
-    me_cap: '80% is OpenVAS: that is why evaluation is reported per scanner, not only in aggregate.',
+    me_cap: '76% is OpenVAS: that is why evaluation is reported per scanner, not only in aggregate. Tenable VM comes in as a synthetic version of private reports.',
     me_models_h: 'Three models, the same test',
     m_local: 'Local', m_local_p: 'Qwen2.5 1.5B, no training. Runs on a GPU inside the organization; it only gets examples in the prompt.',
-    m_tuned: 'Fine-tuned', m_tuned_p: 'The same Qwen2.5 1.5B, fine-tuned with 4-bit QLoRA on the 6,841 examples. The proposed system.',
-    m_cloud: 'Cloud', m_cloud_p: 'DeepSeek V4.1 Flash through the API, few-shot. The quality ceiling, at the cost of the report leaving the organization.',
+    m_tuned: 'Fine-tuned', m_tuned_p: 'The same Qwen2.5 1.5B, fine-tuned with 4-bit QLoRA on the 7,536 examples and published as Mulita-Extractor. The proposed system.',
+    m_cloud: 'Cloud', m_cloud_p: 'DeepSeek V4.1 Flash through the API, few-shot, with reasoning mode off. The quality reference, at the cost of the report leaving the organization.',
     me_test: 'Test: 8 unseen reports, held out of training, with 1,028 vulnerabilities. OpenVAS 318 (3 reports), Nessus 268 (1), Qualys 419 (1), ZAP 23 (3).',
-    re_kick: 'Results', re_h2: 'Almost as good as the cloud, in a third of the time, without the report leaving.',
-    re_sub: 'Average of 5 runs over the 8 test reports. Fine-tuning recovers almost all of the gap between the local model and the cloud one.',
-    cmp_t: 'The three side by side', cmp_s: '8 test reports · average of 5 runs', cmp_tag: 'proposed system',
-    c_found: 'Vulnerabilities found (recall)', c_invented: 'Vulnerabilities invented', c_blank: 'Blank fields', c_time: 'Time for the 8 reports', c_cost: 'API cost', c_inside: 'Inside the organization', yes: 'yes', no: 'no', cost96: 'US$ 0.96',
+    re_kick: 'Results', re_h2: 'On par with the cloud, ahead on text, without the report leaving.',
+    re_sub: 'One run of each model over the 8 test reports; both local models with every schema field required. Fine-tuning closes the gap to the cloud: the same 1,028 vulnerabilities, with descriptions closer to the report.',
+    cmp_t: 'The three side by side', cmp_s: '8 test reports · one run', cmp_tag: 'proposed system',
+    c_found: 'Vulnerabilities found (recall)', c_invented: 'Vulnerabilities invented', c_blank: 'Blank fields', c_time: 'Time for the 8 reports', c_cost: 'API cost', c_inside: 'Inside the organization', yes: 'yes', no: 'no', cost_cloud: 'US$ 0.44', notmeasured: 'not measured',
+    cmp_note: 'Blank fields: fields the ground truth fills and the model left empty. The fine-tuned model\'s time comes from a run alone on an RTX 5080; the local one was not measured that way, because its runs shared the GPU with other tests.',
     ch_recall_t: 'Vulnerabilities found, per scanner', ch_recall_s: 'Recall: findings in the ground truth that became a record, in percent.',
     ch_text_t: 'Description: how closely the text matches', ch_text_s: 'ROUGE-L between the extracted description and the one in the scanner report, from 0 to 1: word-level overlap.',
     tb_short_t: 'Short fields: exact match', tb_short_s: 'Equal to the ground truth or wrong. A dash: the scanner has no such field.',
     tb_field: 'Field', f_sev_c: 'Severity', f_port_c: 'Port', f_id_c: 'Test id', na: 'not applicable',
-    tb_err_t: 'Errors by type', tb_err_s: 'Occurrences across the 8 reports. The fine-tuned model trades blank fields for a new error: the block number.',
-    tb_type: 'Type', e_blank: 'Blank field', e_cut: 'Truncated text', e_sev: 'Wrong severity', e_block: 'Wrong block number', e_lost: 'Vulnerability missed', e_extra: 'Extra text',
-    fd1_b: 'Where the fine-tuned model fails.', fd1: 'On OpenVAS, the scanner with the most training examples, the description is left blank in half of the findings (local 90%, cloud 100% filled).',
-    fd2_b: 'Counting instead of reading.', fd2: 'In 166 batches the model answered "block 1, block 2" for blocks 6 and 7. A number outside the batch is discarded and the batch redone, so it never becomes a wrong record.',
+    tb_err_t: 'Where each text item comes from', tb_err_s: 'Every extracted paragraph, line or reference, compared with the ground truth and with the report text. Share of the items across the 8 reports.',
+    tb_type: 'Type', e_correct: 'Correct', e_copied: 'Copied from another section', e_label: 'Label not removed', e_para: 'Paraphrase', e_inv: 'Invented', e_omit: 'Omitted',
+    fd1_b: 'Where the cloud fails.', fd1: 'DeepSeek neither misses nor invents vulnerabilities, but it carries text from other sections of the report into the fields in 8.6% of the items, against 0.2% for the fine-tuned model.',
+    fd2_b: 'What fine-tuning fixes.', fd2: 'Without fine-tuning, even with every field required, Qwen2.5 leaves out 39% of the items and gets the severity wrong in almost half of the Qualys findings. The fine-tuned model finds all 1,028 vulnerabilities and gets 99% of the items right.',
+    ch_kick: 'Technical challenges',
+    ch_h2: 'What went wrong, and what carries over to other projects.',
+    ch_sub: 'Eight problems that cost us time. Each one comes with the number that exposed it and the lesson, which applies to any project that trains or evaluates a model.',
+    ch_tag_data: 'Data',
+    ch_tag_eval: 'Evaluation',
+    ch_tag_train: 'Training',
+    ch_tag_inf: 'Inference',
+    ch_learn: 'Lesson:',
+    ch1_h: 'An automatic ground truth is only as good as the pairing.',
+    ch1_p: 'The PDF wraps long titles onto two lines, and the dataset builder read only the first. The key matched no row of the export, and 370 of 6,343 OpenVAS findings (5.8%) were dropped in silence. The verifier read the whole title and reported everything perfect: they were two different readers.',
+    ch1_l: 'Builder and verifier share the same reading code, and what goes in and what comes out is counted. A ground truth without manual labelling still needs an audit.',
+    ch2_h: 'Splitting by file is not enough.',
+    ch2_p: 'Keeping the test reports out of training was the obvious part. But juice-shop also shows up in ZAP and Tenable, and the model could learn the same application through another tool. The test hosts were denied in every scanner, and the guard discarded 1,473 examples (1,274 by report, 199 by host).',
+    ch2_l: 'Split training and test by entity (host, application, patient), not by file. And make the guard log what it rejected: that is the proof it ran.',
+    ch3_h: 'Repeating runs measured nothing.',
+    ch3_p: 'Ten passes of the local model over the 8 reports (80 executions) gave byte-identical results, and so did five passes reloading the model in between. Changing only the server version (Ollama 0.32.15 to 0.34.0), with the same weights, moved instances by +0.079.',
+    ch3_l: 'Measure the variance before planning repetitions. At temperature 0, what moves the result is the environment, which has to be pinned and declared with every table.',
+    ch4_h: 'The shape of training trades one field for another.',
+    ch4_p: 'Same data, only the shape of the example changes. With one finding per example (v1), the model writes the prose well (description 0.755) and misses the structured fields (cvss 0.346, instances 0.423). With batches of findings (v2), it flips: cvss 0.790, instances 0.840, description 0.585. The mix of both shapes (v4) kept the prose and gave up part of the structure. Shuffling the block order (v5) raised instances and dropped insight from 0.655 to 0.255.',
+    ch4_l: 'The pattern is known: in multi-task learning as the "seesaw phenomenon" (<a href="https://doi.org/10.1145/3383313.3412236" target="_blank" rel="noopener">Tang et al., 2020</a>); in LLM fine-tuning as ability conflicts caused by data composition (<a href="https://arxiv.org/abs/2310.05492" target="_blank" rel="noopener">Dong et al., 2024</a>). No version wins everywhere: choose by the fields that matter and declare the cost on the others.',
+    ch5_h: 'The lowest loss gave zero records.',
+    ch5_p: 'Among three models trained on the same data (v4 and two v5 variants), the one with the lowest validation loss (0.00064) returned zero records on the 8 test reports: about 19 tokens per call, an empty list, against some 4,500 for the sibling variant.',
+    ch5_l: 'Loss measures how well the model imitates the next validation token, not whether it does the task. Pick the model by the task metric, run through the real pipeline.',
+    ch6_h: 'One sentence in the prompt moved six fields.',
+    ch6_p: 'One extra sentence in the OpenVAS prompt, meant to prevent an error in the finding name, fixed no case in any report. And it dropped solution (−0.252), references (−0.235) and description (−0.225), while raising cvss (+0.186). The sentence was reverted.',
+    ch6_l: 'In a fine-tuned model the system prompt is part of the model: it was trained on that exact text. Version the prompt with the weights and treat any change as a new model that has to be measured again.',
+    ch7_h: 'The JSON schema made the model skip fields.',
+    ch7_p: 'With the schema in constrained decoding, the server (llama.cpp, through Ollama) only accepts optional keys in schema order, always moving forward. The base Qwen2.5 followed the key order of the prompt example; when it tried a key already left behind, the key was blocked and the field came out empty. The result: a score of 0 on 7 of the 11 Nessus fields, 4 of the 13 OpenVAS fields and 4 of the 9 Qualys fields, and 72.9% of the items omitted. With every key marked as required, none of those fields dropped to zero and omission fell to 39.3%, with no change to the model or the prompt.',
+    ch7_l: 'Constrained decoding guarantees the shape, not the content, and the schema itself decides what the model can write. When comparing models on structured output, check that the schema is not choosing for them.',
+    ch8_h: 'A low score is not always an error.',
+    ch8_p: 'On OpenVAS, DeepSeek scored 0.65 on detection_method, against 0.98 for the fine-tuned model; on juice-shop, where 14 of the 18 findings are of type Log, it fell to 0.22. For those findings the PDF labels the section "Log Method", and DeepSeek put it in log_method, as the prompt says. The ground truth comes from the spreadsheet, which keeps the same text under detection_method, and the fine-tuned model learned that convention in training.',
+    ch8_l: 'A ground truth built from the export carries the export\'s conventions. Before calling a low score an error, compare the output with the document: sometimes what differs is the label, not the extraction.',
     ph_prop: 'Proposal', ph_build: 'Build', ph_res: 'Results',
     at_kick: 'Activities', at_h2: 'The project, task by task.', at_sub: 'The course deliverables, in order: documents, presentations and code.',
     t1_h: 'Ideation with AI', t1_p: 'Choosing the topic and the first proposal, using AI tools to explore problems and solutions.',
@@ -98,6 +131,7 @@
     $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (v !== undefined) el.innerHTML = v; });
     $$('.task .meta').forEach(el => { el.textContent = el.textContent.replace(/slides|pages/, t('slides')).replace(/páginas|pages/, t('pages')); });
     $$('[data-num]').forEach(el => { el.textContent = fmt(+el.dataset.num); });
+    $$('[data-pct]').forEach(el => { const v = +el.dataset.pct; el.textContent = (v > 0 && v < 0.05 ? '<' + fmt(0.1, 1) : fmt(v, 1)) + '%'; });
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     // model name over each cell when the comparison table stacks on narrow screens
     $$('.cmp tbody tr').forEach(tr => $$('td', tr).forEach((td, k) => { td.dataset.model = SERIES[k].name(); }));
@@ -116,18 +150,18 @@
   ];
   const SCANNERS = ['OpenVAS', 'Nessus', 'Qualys', 'ZAP'];
   const DATA = {
-    recall: { cats: SCANNERS, max: 100, step: 25, unit: '%', dec: 0,
-      values: { local: [95, 90, 90, 96], tuned: [99, 97, 96, 100], cloud: [97, 100, 100, 100] } },
+    recall: { cats: SCANNERS, max: 100, step: 25, unit: '%', dec: 1,
+      values: { local: [83.0, 99.6, 95.9, 91.3], tuned: [100, 100, 100, 100], cloud: [100, 100, 100, 100] } },
     text: { cats: SCANNERS, max: 1, step: 0.25, unit: '', dec: 2,
-      values: { local: [0.86, 0.00, 0.75, 0.70], tuned: [0.50, 0.99, 0.95, 1.00], cloud: [0.79, 1.00, 0.98, 1.00] } },
-    train: { cats: ['OpenVAS', 'Qualys', 'Nessus', 'ZAP'], max: 6000, step: 2000, unit: '', dec: 0, single: true,
-      values: { tuned: [5459, 910, 381, 89] } },
+      values: { local: [0.76, 0.62, 0.75, 0.33], tuned: [1.00, 1.00, 0.97, 1.00], cloud: [0.82, 1.00, 0.98, 1.00] } },
+    train: { cats: ['OpenVAS', 'Qualys', 'Tenable VM', 'Nessus', 'ZAP'], max: 6000, step: 2000, unit: '', dec: 0, single: true,
+      values: { tuned: [5763, 910, 391, 383, 89] } },
   };
   // Short fields, exact match per scanner; null = the scanner has no such field.
   const SHORT = [
-    { g: 'f_sev_c', values: { local: [100, 96, 57, 100], tuned: [100, 99, 95, 100], cloud: [100, 100, 100, 100] } },
-    { g: 'f_port_c', values: { local: [100, 0, 0, null], tuned: [100, 68, 67, null], cloud: [99, 100, 100, null] } },
-    { g: 'f_id_c', values: { local: [null, 99, 87, 77], tuned: [null, 93, 79, 96], cloud: [null, 100, 100, 100] } },
+    { g: 'f_sev_c', values: { local: [95, 96, 54, 100], tuned: [100, 100, 97, 100], cloud: [100, 100, 100, 100] } },
+    { g: 'f_port_c', values: { local: [92, 99, 86, null], tuned: [100, 99, 100, null], cloud: [99, 100, 100, null] } },
+    { g: 'f_id_c', values: { local: [null, 82, 98, 91], tuned: [null, 100, 100, 100], cloud: [null, 100, 100, 100] } },
   ];
   const tip = $('#tip');
   const showTip = (ev, text) => { tip.textContent = text; tip.hidden = false; moveTip(ev); };

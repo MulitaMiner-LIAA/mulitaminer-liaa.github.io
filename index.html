@@ -23,6 +23,7 @@
       <a href="#problema" data-i18n="nav_problem">Problema</a>
       <a href="#como" data-i18n="nav_how">Como funciona</a>
       <a href="#resultados" data-i18n="nav_results">Resultados</a>
+      <a href="#desafios" data-i18n="nav_challenges">Desafios</a>
       <a href="#atividades" data-i18n="nav_tasks">Atividades</a>
       <a href="#equipe" data-i18n="nav_team">Equipe</a>
       <span class="ctrl">
@@ -53,9 +54,9 @@
     </div>
     <div class="stats" aria-label="Números do projeto">
       <div class="stat"><b>7</b><span data-i18n="st_scanners">scanners suportados</span></div>
-      <div class="stat"><b data-num="6841">6.841</b><span data-i18n="st_train">exemplos de treino, sem anotação manual</span></div>
+      <div class="stat"><b data-num="7536">7.536</b><span data-i18n="st_train">exemplos de treino, sem anotação manual</span></div>
       <div class="stat"><b data-num="1028">1.028</b><span data-i18n="st_test">vulnerabilidades na prova, 8 relatórios</span></div>
-      <div class="stat"><b>97%</b><span data-i18n="st_recall">encontradas pelo modelo ajustado, local (recall)</span></div>
+      <div class="stat"><b>100%</b><span data-i18n="st_recall">encontradas pelo modelo ajustado, local (recall)</span></div>
     </div>
   </div>
 </section>
@@ -137,18 +138,18 @@
       <div class="card">
         <h3 data-i18n="me_data_h">Dados de treino</h3>
         <div class="tiles">
-          <div class="tile"><b>136</b><span data-i18n="me_t1">relatórios: PDF + exportação</span></div>
-          <div class="tile"><b data-num="6841">6.841</b><span data-i18n="me_t2">exemplos · 6.187 treino / 654 validação</span></div>
+          <div class="tile"><b>138</b><span data-i18n="me_t1">relatórios: PDF + exportação</span></div>
+          <div class="tile"><b data-num="7536">7.536</b><span data-i18n="me_t2">exemplos · 90% treino / 10% validação</span></div>
         </div>
         <div class="chart" id="chart-train" data-title-key="ch_train_t" data-title="Exemplos de treino por scanner"></div>
-        <p class="caption" data-i18n="me_cap">80% é OpenVAS: por isso a avaliação é reportada por scanner, não só agregada.</p>
+        <p class="caption" data-i18n="me_cap">76% é OpenVAS: por isso a avaliação é reportada por scanner, não só agregada. O Tenable VM entra numa versão sintética de relatórios privados.</p>
       </div>
       <div class="card">
         <h3 data-i18n="me_models_h">Três modelos, a mesma prova</h3>
         <ul class="models">
           <li><i class="sw local"></i><div><b data-i18n="m_local">Local</b><span data-i18n="m_local_p">Qwen2.5 1,5B, sem treino. Roda numa placa de vídeo da organização; só recebe exemplos no pedido.</span></div></li>
-          <li><i class="sw tuned"></i><div><b data-i18n="m_tuned">Ajustado</b><span data-i18n="m_tuned_p">O mesmo Qwen2.5 1,5B, ajustado com QLoRA em 4 bits sobre os 6.841 exemplos. O sistema proposto.</span></div></li>
-          <li><i class="sw cloud"></i><div><b data-i18n="m_cloud">Nuvem</b><span data-i18n="m_cloud_p">DeepSeek V4.1 Flash via API, few-shot. O teto de qualidade, ao custo de o relatório sair da organização.</span></div></li>
+          <li><i class="sw tuned"></i><div><b data-i18n="m_tuned">Ajustado</b><span data-i18n="m_tuned_p">O mesmo Qwen2.5 1,5B, ajustado com QLoRA em 4 bits sobre os 7.536 exemplos e publicado como Mulita-Extractor. O sistema proposto.</span></div></li>
+          <li><i class="sw cloud"></i><div><b data-i18n="m_cloud">Nuvem</b><span data-i18n="m_cloud_p">DeepSeek V4.1 Flash via API, few-shot, sem o modo de raciocínio. A referência de qualidade, ao custo de o relatório sair da organização.</span></div></li>
         </ul>
         <p class="caption" data-i18n="me_test">Prova: 8 relatórios inéditos, fora do treino, com 1.028 vulnerabilidades. OpenVAS 318 (3 relatórios), Nessus 268 (1), Qualys 419 (1), ZAP 23 (3).</p>
       </div>
@@ -159,11 +160,11 @@
 <section class="block" id="resultados">
   <div class="wrap">
     <p class="kick" data-i18n="re_kick">Resultados</p>
-    <h2 data-i18n="re_h2">Quase igual à nuvem, em um terço do tempo, sem o relatório sair.</h2>
-    <p class="sub" data-i18n="re_sub">Média de 5 rodadas sobre os 8 relatórios de teste. O ajuste fino recupera quase toda a diferença entre o modelo local e o de nuvem.</p>
+    <h2 data-i18n="re_h2">No nível da nuvem, à frente no texto, sem o relatório sair.</h2>
+    <p class="sub" data-i18n="re_sub">Uma rodada de cada modelo sobre os 8 relatórios de teste; os dois locais com todos os campos do esquema obrigatórios. O ajuste fino fecha a diferença para a nuvem: as mesmas 1.028 vulnerabilidades, com descrições mais fiéis ao relatório.</p>
 
     <div class="card compare">
-      <div class="cmphead"><h3 data-i18n="cmp_t">Os três lado a lado</h3><span class="caption" data-i18n="cmp_s">8 relatórios de teste · média de 5 rodadas</span></div>
+      <div class="cmphead"><h3 data-i18n="cmp_t">Os três lado a lado</h3><span class="caption" data-i18n="cmp_s">8 relatórios de teste · uma rodada</span></div>
       <table class="cmp">
         <thead><tr>
           <th></th>
@@ -173,15 +174,16 @@
         </tr></thead>
         <tbody>
           <tr><th><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span data-i18n="c_found">Vulnerabilidades encontradas (recall)</span></th>
-            <td>92%<small>942</small><i class="meter local" style="--v:92"></i></td><td class="hl">97%<small>998</small><i class="meter tuned" style="--v:97"></i></td><td>99%<small data-num="1019">1.019</small><i class="meter cloud" style="--v:99"></i></td></tr>
-          <tr><th><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="c_invented">Vulnerabilidades inventadas</span></th><td>34</td><td class="hl">4</td><td>0</td></tr>
-          <tr><th><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg><span data-i18n="c_blank">Campos em branco</span></th><td data-num="3818">3.818</td><td class="hl" data-num="1322">1.322</td><td>40</td></tr>
-          <tr><th><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="c_time">Tempo para os 8 relatórios</span></th><td>39 min</td><td class="hl">33 min</td><td>98 min</td></tr>
-          <tr><th><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-2.5 1-2.5 2s1 1.6 2.5 2 2.5 1 2.5 2-.8 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v2M12 16v2"/></svg><span data-i18n="c_cost">Custo de API</span></th><td>US$ 0</td><td class="hl">US$ 0</td><td data-i18n="cost96">US$ 0,96</td></tr>
+            <td>93%<small>954</small><i class="meter local" style="--v:93"></i></td><td class="hl">100%<small data-num="1028">1.028</small><i class="meter tuned" style="--v:100"></i></td><td>100%<small data-num="1028">1.028</small><i class="meter cloud" style="--v:100"></i></td></tr>
+          <tr><th><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="c_invented">Vulnerabilidades inventadas</span></th><td>16</td><td class="hl">0</td><td>0</td></tr>
+          <tr><th><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg><span data-i18n="c_blank">Campos em branco</span></th><td>553</td><td class="hl">30</td><td>41</td></tr>
+          <tr><th><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="c_time">Tempo para os 8 relatórios</span></th><td data-i18n="notmeasured">não medido</td><td class="hl">22 min</td><td>26 min</td></tr>
+          <tr><th><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-2.5 1-2.5 2s1 1.6 2.5 2 2.5 1 2.5 2-.8 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v2M12 16v2"/></svg><span data-i18n="c_cost">Custo de API</span></th><td>US$ 0</td><td class="hl">US$ 0</td><td data-i18n="cost_cloud">US$ 0,44</td></tr>
           <tr><th><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="c_inside">Dentro da organização</span></th>
             <td><span class="ok">✓ <span data-i18n="yes">sim</span></span></td><td class="hl"><span class="ok">✓ <span data-i18n="yes">sim</span></span></td><td><span class="nope">✕ <span data-i18n="no">não</span></span></td></tr>
         </tbody>
       </table>
+      <p class="caption" data-i18n="cmp_note">Campos em branco: campos que o gabarito preenche e o modelo deixou vazios. O tempo do ajustado vem de uma rodada sozinho numa RTX 5080; o do local não foi medido assim, porque as rodadas dele dividiram a GPU com outros testes.</p>
     </div>
 
     <div class="grid2 charts">
@@ -204,24 +206,66 @@
         <div class="chart" id="chart-short"></div>
       </div>
       <div class="card">
-        <h3 data-i18n="tb_err_t">Erros por tipo</h3>
-        <p class="caption" data-i18n="tb_err_s">Ocorrências nos 8 relatórios. O modelo ajustado troca campos em branco por um erro novo: o número do bloco.</p>
+        <h3 data-i18n="tb_err_t">De onde vem cada item de texto</h3>
+        <p class="caption" data-i18n="tb_err_s">Cada parágrafo, linha ou referência extraída, comparada com o gabarito e com o texto do relatório. Percentual dos itens nos 8 relatórios.</p>
         <table class="data" id="tb-err">
           <thead><tr><th data-i18n="tb_type">Tipo</th><th data-i18n="m_local">Local</th><th class="hl" data-i18n="m_tuned">Ajustado</th><th data-i18n="m_cloud">Nuvem</th></tr></thead>
           <tbody>
-            <tr><th data-i18n="e_blank">Campo em branco</th><td data-num="3818">3.818</td><td class="hl" data-num="1322">1.322</td><td>40</td></tr>
-            <tr><th data-i18n="e_cut">Texto cortado</th><td>261</td><td class="hl">15</td><td>25</td></tr>
-            <tr><th data-i18n="e_sev">Severidade errada</th><td>167</td><td class="hl">24</td><td>0</td></tr>
-            <tr><th data-i18n="e_block">Número de bloco errado</th><td>56</td><td class="hl">166</td><td>0</td></tr>
-            <tr><th data-i18n="e_lost">Vulnerabilidade perdida</th><td>86</td><td class="hl">30</td><td>9</td></tr>
-            <tr><th data-i18n="e_extra">Texto com sobra</th><td>54</td><td class="hl">14</td><td>598</td></tr>
+            <tr><th data-i18n="e_correct">Correto</th><td data-pct="36.6">36,6%</td><td class="hl" data-pct="99.0">99,0%</td><td data-pct="91.0">91,0%</td></tr>
+            <tr><th data-i18n="e_copied">Copiado de outra seção</th><td data-pct="10.5">10,5%</td><td class="hl" data-pct="0.2">0,2%</td><td data-pct="8.6">8,6%</td></tr>
+            <tr><th data-i18n="e_label">Rótulo não removido</th><td data-pct="10.7">10,7%</td><td class="hl" data-pct="0.2">0,2%</td><td data-pct="0.1">0,1%</td></tr>
+            <tr><th data-i18n="e_para">Paráfrase</th><td data-pct="0.1">0,1%</td><td class="hl" data-pct="0.01">&lt;0,1%</td><td data-pct="0">0,0%</td></tr>
+            <tr><th data-i18n="e_inv">Inventado</th><td data-pct="2.8">2,8%</td><td class="hl" data-pct="0.01">&lt;0,1%</td><td data-pct="0">0,0%</td></tr>
+            <tr><th data-i18n="e_omit">Omitido</th><td data-pct="39.3">39,3%</td><td class="hl" data-pct="0.6">0,6%</td><td data-pct="0.3">0,3%</td></tr>
           </tbody>
         </table>
         <div class="finding">
-          <p><b data-i18n="fd1_b">Onde o ajustado erra.</b> <span data-i18n="fd1">No OpenVAS, o scanner com mais exemplos no treino, a descrição fica em branco em metade dos achados (local 90%, nuvem 100% preenchidas).</span></p>
-          <p><b data-i18n="fd2_b">Conta em vez de ler.</b> <span data-i18n="fd2">Em 166 lotes o modelo respondeu "bloco 1, bloco 2" para os blocos 6 e 7. O número fora do lote é descartado e o lote refeito, por isso não vira registro errado.</span></p>
+          <p><b data-i18n="fd1_b">Onde a nuvem erra.</b> <span data-i18n="fd1">O DeepSeek não perde nem inventa vulnerabilidades, mas leva para os campos texto de outras seções do relatório em 8,6% dos itens, contra 0,2% do ajustado.</span></p>
+          <p><b data-i18n="fd2_b">O que o ajuste resolve.</b> <span data-i18n="fd2">Sem ajuste, mesmo com todos os campos obrigatórios, o Qwen2.5 deixa de fora 39% dos itens e erra a severidade em quase metade dos achados do Qualys. O ajustado encontra as 1.028 vulnerabilidades e acerta 99% dos itens.</span></p>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="desafios">
+  <div class="wrap">
+    <p class="kick" data-i18n="ch_kick">Desafios técnicos</p>
+    <h2 data-i18n="ch_h2">O que deu errado, e o que vale para outros projetos.</h2>
+    <p class="sub" data-i18n="ch_sub">Oito problemas que custaram tempo. Cada um traz o número que o expôs e o aprendizado, que serve para qualquer projeto que treina ou avalia um modelo.</p>
+    <div class="grid2">
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_data">Dados</span> · 01</div>
+        <h3 data-i18n="ch1_h">Um gabarito automático é tão bom quanto o pareamento.</h3>
+        <p data-i18n="ch1_p">O PDF quebra títulos longos em duas linhas, e o gerador do dataset lia só a primeira. A chave não casava com nenhuma linha do export, e 370 de 6.343 achados do OpenVAS (5,8%) caíram em silêncio. O verificador lia o título inteiro e dizia que estava tudo perfeito: eram dois leitores diferentes.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch1_l">Gerador e verificador usam o mesmo código de leitura, e o que entra e o que sai é contado. Um gabarito sem anotação manual ainda precisa de auditoria.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_data">Dados</span> · 02</div>
+        <h3 data-i18n="ch2_h">Separar por arquivo não basta.</h3>
+        <p data-i18n="ch2_p">Tirar os relatórios de teste do treino era o óbvio. Mas o juice-shop também aparece no ZAP e no Tenable, e o modelo poderia aprender a mesma aplicação por outra ferramenta. Os hosts de teste foram negados em todos os scanners, e a guarda descartou 1.473 exemplos (1.274 por relatório, 199 por host).</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch2_l">Separe treino e teste pela entidade (host, aplicação, paciente), não pelo arquivo. E faça a guarda registrar o que recusou: é a prova de que ela rodou.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_eval">Avaliação</span> · 03</div>
+        <h3 data-i18n="ch3_h">Repetir rodadas não mediu nada.</h3>
+        <p data-i18n="ch3_p">Dez passadas do modelo local sobre os 8 relatórios (80 execuções) deram resultados idênticos byte a byte, e cinco passadas recarregando o modelo entre elas também. Já trocar só a versão do servidor (Ollama 0.32.15 para 0.34.0), com os mesmos pesos, moveu instances em +0,079.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch3_l">Meça a variância antes de planejar repetições. Com temperatura 0, o que move o resultado é o ambiente, que precisa ser fixado e declarado junto com cada tabela.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_train">Treino</span> · 04</div>
+        <h3 data-i18n="ch4_h">A forma do treino troca um campo por outro.</h3>
+        <p data-i18n="ch4_p">Mesmos dados, só a forma do exemplo muda. Com um achado por exemplo (v1), o modelo escreve bem o texto (description 0,755) e erra o estruturado (cvss 0,346, instances 0,423). Com lotes de achados (v2), inverte: cvss 0,790, instances 0,840, description 0,585. A mistura das duas formas (v4) ficou com o texto e cedeu parte do estruturado. Embaralhar a ordem dos blocos (v5) subiu instances e derrubou insight de 0,655 para 0,255.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch4_l">O padrão é conhecido: em aprendizado multitarefa, como "efeito gangorra" (<a href="https://doi.org/10.1145/3383313.3412236" target="_blank" rel="noopener">Tang et al., 2020</a>); no ajuste fino de LLMs, como conflito entre habilidades causado pela composição dos dados (<a href="https://arxiv.org/abs/2310.05492" target="_blank" rel="noopener">Dong et al., 2024</a>). Não existe versão que vence em tudo: escolha pelos campos que importam e declare o custo nos outros.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_train">Treino</span> · 05</div>
+        <h3 data-i18n="ch5_h">A menor loss deu zero registros.</h3>
+        <p data-i18n="ch5_p">Entre três modelos treinados com os mesmos dados (a v4 e duas variantes da v5), o de menor loss de validação (0,00064) devolveu zero registros nos 8 relatórios de teste: cerca de 19 tokens por chamada, uma lista vazia, contra uns 4.500 da variante vizinha.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch5_l">A loss mede o quanto o modelo imita o próximo token da validação, não se ele cumpre a tarefa. Escolha o modelo pela métrica da tarefa, rodada no pipeline real.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_train">Treino</span> · 06</div>
+        <h3 data-i18n="ch6_h">Uma frase no prompt moveu seis campos.</h3>
+        <p data-i18n="ch6_p">Uma frase a mais no prompt do OpenVAS, para evitar um erro no nome do achado, não corrigiu nenhum caso em nenhum relatório. E derrubou solution (−0,252), references (−0,235) e description (−0,225), enquanto subia cvss (+0,186). A frase foi revertida.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch6_l">Num modelo ajustado, o prompt de sistema faz parte do modelo: ele foi treinado com aquele texto exato. Versione o prompt junto com os pesos e trate qualquer mudança como um modelo novo, que precisa ser medido de novo.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_inf">Inferência</span> · 07</div>
+        <h3 data-i18n="ch7_h">O esquema JSON fazia o modelo pular campos.</h3>
+        <p data-i18n="ch7_p">Com o esquema na decodificação restrita, o servidor (llama.cpp, via Ollama) só aceita as chaves opcionais na ordem do esquema, sempre para a frente. O Qwen2.5 sem ajuste seguia a ordem do exemplo do prompt; quando tentava uma chave que já tinha ficado para trás, ela era vetada e o campo saía vazio. Resultado: nota 0 em 7 dos 11 campos do Nessus, 4 dos 13 do OpenVAS e 4 dos 9 do Qualys, e 72,9% dos itens omitidos. Marcando todas as chaves como obrigatórias, nenhum desses campos zerou e a omissão caiu para 39,3%, sem mudar modelo nem prompt.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch7_l">A decodificação restrita garante a forma, não o conteúdo, e o próprio esquema decide o que o modelo consegue escrever. Ao comparar modelos com saída estruturada, confira se o esquema não está escolhendo por eles.</span></p></article>
+      <article class="card ch"><div class="n"><span data-i18n="ch_tag_eval">Avaliação</span> · 08</div>
+        <h3 data-i18n="ch8_h">Nota baixa nem sempre é erro.</h3>
+        <p data-i18n="ch8_p">No OpenVAS, o DeepSeek tirou 0,65 em detection_method, contra 0,98 do modelo ajustado; no juice-shop, onde 14 dos 18 achados são do tipo Log, caiu para 0,22. Nesses achados o PDF chama a seção de "Log Method", e o DeepSeek a pôs em log_method, como o prompt pede. O gabarito vem da planilha, que guarda o mesmo texto em detection_method, e o ajustado aprendeu essa convenção no treino.</p>
+        <p class="learn"><b data-i18n="ch_learn">Aprendizado:</b> <span data-i18n="ch8_l">Um gabarito gerado do export carrega as convenções do export. Antes de chamar uma nota baixa de erro, compare a saída com o documento: às vezes o que difere é o rótulo, não a extração.</span></p></article>
     </div>
   </div>
 </section>
